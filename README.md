@@ -1,4 +1,4 @@
-# Projemanag - Project Management App
+# BoardStack
 
 A collaborative project management application built with **Kotlin, Firebase Firestore, and Material Design**. Projemanag demonstrates advanced Android development patterns including real-time database synchronization, complex data relationships, and modern UI/UX practices.
 
@@ -20,24 +20,19 @@ A collaborative project management application built with **Kotlin, Firebase Fir
 ✅ **Gesture Controls** – Swipe-to-delete boards for intuitive UX  
 ✅ **Responsive UI** – Material Design with proper error handling and loading states  
 
+
 ---
 
 ## 📸 Screenshots
 
-**Authentication & Onboarding**  
-[Splash Screen] [Sign In] [Sign Up] [Intro/Welcome]
+| Home Page                                                          | Signup                                                       | Board Details                                                              |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| <img width="1440" height="900" alt="Home_Page" src="https://github.com/user-attachments/assets/5b18a44f-ad92-46f7-9e6d-d0e8974f50b0" /> | <img width="1440" height="900" alt="Signup" src="https://github.com/user-attachments/assets/8c436505-6b64-4363-ab0f-1abb94de5970" /> | <img width="1440" height="900" alt="Board_Details" src="https://github.com/user-attachments/assets/93d88793-4726-45e9-b0ea-cbdd91e7bb11" />|
 
-**Main Dashboard**  
-[Boards List] [Create Board] [Empty State]
+| Board Customization                                                                    | Profile                                                        | Create Board                                                             |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| <img width="1440" height="900" alt="Board_customization" src="https://github.com/user-attachments/assets/cfa74468-996f-4f21-abbf-221fab7dc8e3" /> | <img width="1440" height="900" alt="Profile" src="https://github.com/user-attachments/assets/409945b3-de53-4df4-828e-e048c4104e9e" /> | <img width="1440" height="900" alt="Create_Board" src="https://github.com/user-attachments/assets/07e76894-414a-4833-b5b9-501a157db9a5" />|
 
-**Board Management**  
-[Board Detail View] [Lists & Cards] [Swipe to Delete]
-
-**Task Details**  
-[Card Details] [Label Color Picker] [Members Assignment] [Due Date Picker]
-
-**User Management**  
-[User Profile] [Edit Profile] [Members List]
 
 ---
 
