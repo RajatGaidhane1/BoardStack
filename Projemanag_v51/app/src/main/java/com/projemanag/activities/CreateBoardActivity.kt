@@ -28,6 +28,7 @@ class CreateBoardActivity : BaseActivity() {
     private var mBoardImageURL: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Screen setup template
         super.onCreate(savedInstanceState)
 
         binding = ActivityCreateBoardBinding.inflate(layoutInflater)
@@ -36,6 +37,8 @@ class CreateBoardActivity : BaseActivity() {
         setupActionBar()
 
         if (intent.hasExtra(Constants.NAME)) {
+            // It saves the name sent from the previous screen into mUserName, but only if one was sent. WHY ?
+            // Because the new screen needs the name to use it
             mUserName = intent.getStringExtra(Constants.NAME)!!
         }
 
@@ -50,9 +53,12 @@ class CreateBoardActivity : BaseActivity() {
 
 
         binding.ivBoardImage.setOnClickListener {
+            // sets what happens when the board image is tapped.
+
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
                 == PackageManager.PERMISSION_GRANTED
-            ) {
+            )
+            {
                 Constants.showImageChooser(this@CreateBoardActivity)
             } else {
                 ActivityCompat.requestPermissions(
@@ -64,6 +70,8 @@ class CreateBoardActivity : BaseActivity() {
         }
 
         binding.btnCreate.setOnClickListener {
+            // ets what happens when the Create button is tapped.
+
             if (mSelectedImageFileUri != null) {
                 uploadBoardImage()
             } else {
@@ -74,6 +82,8 @@ class CreateBoardActivity : BaseActivity() {
     }
 
     override fun onRequestPermissionsResult(
+        // This function receives the user's answer to the photo permission popup and reacts to it.
+        //When the user taps Allow, it opens the photo picker. When they tap Deny, it shows a message saying the permission was refused.
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray
@@ -93,12 +103,14 @@ class CreateBoardActivity : BaseActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        // This function runs when the photo picker closes after the user chooses an image for the board.
+
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == Activity.RESULT_OK
             && requestCode == Constants.PICK_IMAGE_REQUEST_CODE
             && data!!.data != null
         ) {
-            mSelectedImageFileUri = data.data
+            mSelectedImageFileUri = data.data // Stores the photo's location.
 
             try {
                 Glide
@@ -114,8 +126,10 @@ class CreateBoardActivity : BaseActivity() {
     }
 
     private fun setupActionBar() {
+        // Generic top bar setup
         setSupportActionBar(binding.toolbarCreateBoardActivity)
         val actionBar = supportActionBar
+
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true)
             actionBar.setHomeAsUpIndicator(R.drawable.ic_white_color_back_24dp)
@@ -124,14 +138,17 @@ class CreateBoardActivity : BaseActivity() {
     }
 
     private fun uploadBoardImage() {
+        // This function uploads the chosen board image to Firebase Storage, saves its web link, and then creates the board.
         showProgressDialog(resources.getString(R.string.please_wait))
 
         val sRef: StorageReference = FirebaseStorage.getInstance().reference.child(
+            // picks the storage location.
             "BOARD_IMAGE" + System.currentTimeMillis() + "."
                     + Constants.getFileExtension(this@CreateBoardActivity, mSelectedImageFileUri)
         )
 
         sRef.putFile(mSelectedImageFileUri!!)
+            // sends the photo from the phone to that location.
             .addOnSuccessListener { taskSnapshot ->
                 taskSnapshot.metadata!!.reference!!.downloadUrl
                     .addOnSuccessListener { uri ->
@@ -150,10 +167,14 @@ class CreateBoardActivity : BaseActivity() {
     }
 
     private fun createBoard() {
+        // This function builds the new board and sends it to the database.
+
         val assignedUsersArrayList: ArrayList<String> = ArrayList()
         assignedUsersArrayList.add(getCurrentUserID())
+        // Creates an empty list to hold the IDs of the people on the board.
 
         val board = Board(
+            // Creates the board object with four pieces of data:
             binding.etBoardName.text.toString(),
             mBoardImageURL,
             mUserName,
@@ -161,6 +182,7 @@ class CreateBoardActivity : BaseActivity() {
         )
 
         FirestoreClass().createBoard(this@CreateBoardActivity, board)
+        // Passes the board to the database code, which saves it.
     }
 
     fun boardCreatedSuccessfully() {

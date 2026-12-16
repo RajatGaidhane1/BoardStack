@@ -47,6 +47,9 @@ class SignInActivity : AppCompatActivity() {
 
     private fun signInUser() {
         val email: String = binding.etEmail.text.toString().trim { it <= ' ' }
+        // (.text) gets what the user has typed in that box. It's not plain text yet,.
+        // toString() converts that object into a normal String.
+        // .trim removes spaces and other invisible characters from the start and end of the text.
         val password: String = binding.etPassword.text.toString().trim { it <= ' ' }
 
         if (validateForm(email, password)) {

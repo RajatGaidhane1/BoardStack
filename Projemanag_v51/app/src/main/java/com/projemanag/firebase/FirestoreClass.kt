@@ -11,18 +11,16 @@ import com.projemanag.model.Board
 import com.projemanag.model.User
 import com.projemanag.utils.Constants
 
-/**
- * A custom class where we will add the operation performed for the firestore database.
- */
+// A custom class where we will add the operation performed for the firestore database.
 class FirestoreClass {
 
-    // Create a instance of Firebase Firestore
     private val mFireStore = FirebaseFirestore.getInstance()
+    // It sets up the database connection once, so each function can save or load data by calling mFireStore.
 
-    /**
-     * A function to make an entry of the registered user in the firestore database.
-     */
     fun registerUser(activity: SignUpActivity, userInfo: User) {
+        // The function that saves a newly signed-up user to the database.
+
+// STANDARD FIREBASE SYNTAX :
 
         mFireStore.collection(Constants.USERS)
             // Document ID for users fields. Here the document it is the User ID.
@@ -44,23 +42,23 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function to SignIn using firebase and get the user details from Firestore Database.
-     */
     fun loadUserData(activity: Activity, readBoardsList: Boolean = false) {
+        // // This function loads the logged-in user's details from the database, such as their name and profile image, so the app can show them.
 
-        // Here we pass the collection name from which we wants the data.
         mFireStore.collection(Constants.USERS)
-            // The document id to get the Fields of user.
+            // picks the "users" folder.
             .document(getCurrentUserID())
+            // picks this user's entry, the same one saved at sign-up.
             .get()
+            // asks Firestore to read that entry.
             .addOnSuccessListener { document ->
                 Log.e(activity.javaClass.simpleName, document.toString())
 
-                // Here we have received the document snapshot which is converted into the User Data model object.
                 val loggedInUser = document.toObject(User::class.java)!!
+                // This line turns the raw data from the database into a User object that the app can work with easily.
 
-                // Here call a function of base activity for transferring the result to it.
+                // Pass the loaded user data back to whichever screen asked for it, and call that screen's own function to handle it.
+
                 when (activity) {
                     is SignInActivity -> {
                         activity.signInSuccess(loggedInUser)
@@ -74,7 +72,8 @@ class FirestoreClass {
                 }
             }
             .addOnFailureListener { e ->
-                // Here call a function of base activity for transferring the result to it.
+                // This block runs when loading the user's data fails. It closes the loading popup on the screen that asked for the data, then logs the error.
+
                 when (activity) {
                     is SignInActivity -> {
                         (activity as? BaseActivity)?.hideProgressDialog()
@@ -94,19 +93,18 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function to update the user profile data into the database.
-     */
     fun updateUserProfileData(activity: Activity, userHashMap: HashMap<String, Any>) {
+        // It saves changes to the logged-in user's record in the database.
+
         mFireStore.collection(Constants.USERS) // Collection Name
             .document(getCurrentUserID()) // Document ID
             .update(userHashMap) // A hashmap of fields which are to be updated.
             .addOnSuccessListener {
                 Log.e(activity.javaClass.simpleName, "Data updated successfully!")
 
-                // Notify the success result.
-
                 when (activity) {
+                    // This block runs after the database update succeeds. It tells the screen that asked for the update that the save worked, so the screen can react.
+
                     is MainActivity -> {
                         activity.tokenUpdateSuccess()
                     }
@@ -116,6 +114,8 @@ class FirestoreClass {
                 }
             }
             .addOnFailureListener { e ->
+                // This block runs if the database update fails. It closes the loading popup on the screen that asked for the update, then logs the error.
+
                 when (activity) {
                     is MainActivity -> {
                         activity.hideProgressDialog()
@@ -133,10 +133,8 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function for creating a board and making an entry in the database.
-     */
     fun createBoard(activity: CreateBoardActivity, board: Board) {
+        // This function saves a new board to the database.
 
         mFireStore.collection(Constants.BOARDS)
             .document()
@@ -159,6 +157,8 @@ class FirestoreClass {
     }
 
     fun deleteBoard(activity: MainActivity, boardId: String) {
+        // This function deletes a board from the database.
+
         mFireStore.collection(Constants.BOARDS)
             .document(boardId)
             .delete()
@@ -170,24 +170,24 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function to get the list of created boards from the database.
-     */
     fun getBoardsList(activity: MainActivity) {
+        // This function loads the list of boards that the logged-in user is part of.
 
-        // The collection name for BOARDS
         mFireStore.collection(Constants.BOARDS)
-            // A where array query as we want the list of the board in which the user is assigned. So here you can pass the current user id.
+
             .whereArrayContains(Constants.ASSIGNED_TO, getCurrentUserID())
-            .get() // Will get the documents snapshots.
+            // It keeps only those where the assignedTo list includes the current user's ID. Without this filter, the app would load every board in the database, including other people's private boards.
+
+            .get() // runs the query and returns the matching boards.
             .addOnSuccessListener { document ->
-                // Here we get the list of boards in the form of documents.
+
                 Log.e(activity.javaClass.simpleName, document.documents.toString())
-                // Here we have created a new instance for Boards ArrayList.
+
                 val boardsList: ArrayList<Board> = ArrayList()
 
-                // A for loop as per the list of documents to convert them into Boards ArrayList.
+
                 for (i in document.documents) {
+                    // It takes the raw database results and turns each one into a usable board that the app can display and act on.
 
                     val board = i.toObject(Board::class.java)!!
                     board.documentId = i.id
@@ -227,10 +227,8 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function to create a task list in the board detail.
-     */
     fun addUpdateTaskList(activity: Activity, board: Board) {
+        // This function saves the board's lists (its task lists) to the database. It's used when a list is added, renamed, or changed on a board.
 
         val taskListHashMap = HashMap<String, Any>()
         taskListHashMap[Constants.TASK_LIST] = board.taskList
@@ -242,7 +240,9 @@ class FirestoreClass {
                 Log.e(activity.javaClass.simpleName, "TaskList updated successfully.")
 
                 if (activity is TaskListActivity) {
+                    // This block runs after the board's lists are saved successfully. It tells the screen that made the change that the save worked, so the screen can update its display.
                     activity.addUpdateTaskListSuccess()
+
                 } else if (activity is CardDetailsActivity) {
                     activity.addUpdateTaskListSuccess()
                 }
@@ -257,10 +257,8 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function to get the list of user details which is assigned to the board.
-     */
     fun getAssignedMembersListDetails(activity: Activity, assignedTo: ArrayList<String>) {
+        // This function loads the details (name, email, image) of every member assigned to a board, so the Members screen can show them.
 
         mFireStore.collection(Constants.USERS) // Collection Name
             .whereIn(
@@ -274,15 +272,16 @@ class FirestoreClass {
                 val usersList: ArrayList<User> = ArrayList()
 
                 for (i in document.documents) {
-                    // Convert all the document snapshot to the object using the data model class.
+                    // This loop turns each user record into a User object and collects them into a list.
                     val user = i.toObject(User::class.java)!!
                     usersList.add(user)
                 }
 
                 if (activity is MembersActivity) {
+                    // This block sends the loaded member list to the screen that asked for it.
                     activity.setupMembersList(usersList)
+
                 } else if (activity is TaskListActivity) {
-                   // activity.boardMembersDetailList(usersList)
                 }
             }
             .addOnFailureListener { e ->
@@ -299,23 +298,22 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function to get the user details from Firestore Database using the email address.
-     */
     fun getMemberDetails(activity: MembersActivity, email: String) {
+        // This function finds a user by their email address, so a member can be added to a board from the Add Member popup.
 
-        // Here we pass the collection name from which we wants the data.
         mFireStore.collection(Constants.USERS)
-            // A where array query as we want the list of the board in which the user is assigned. So here you can pass the current user id.
+            // Here we pass the collection name from which we wants the data.
+
             .whereEqualTo(Constants.EMAIL, email)
             .get()
             .addOnSuccessListener { document ->
                 Log.e(activity.javaClass.simpleName, document.documents.toString())
 
                 if (document.documents.size > 0) {
+                    // This block decides what happens after the email search, depending on whether a match was found.
                     val user = document.documents[0].toObject(User::class.java)!!
-                    // Here call a function of base activity for transferring the result to it.
                     activity.memberFound(user)
+                    // a function of the Members screen
                 } else {
                     activity.hideProgressDialog()
                     activity.showErrorSnackBar("No such member found.")
@@ -332,10 +330,8 @@ class FirestoreClass {
             }
     }
 
-    /**
-     * A function to assign a updated members list to board.
-     */
     fun assignMemberToBoard(activity: MembersActivity, board: Board, user: User) {
+        // This function saves the board's updated member list to the database, after a new member has been added.
         val assignedToHashMap = HashMap<String, Any>()
         assignedToHashMap[Constants.ASSIGNED_TO] = board.assignedTo
 
@@ -344,22 +340,23 @@ class FirestoreClass {
             .update(assignedToHashMap)
             .addOnSuccessListener {
                 Log.e(activity.javaClass.simpleName, "TaskList updated successfully.")
-                activity.memberAddedSuccess()  // Add this line
+                activity.memberAddedSuccess()
             }
             .addOnFailureListener { e ->
                 activity.hideProgressDialog()
                 Log.e(activity.javaClass.simpleName, "Error while creating a board.", e)
             }
     }
-    /**
-     * A function for getting the user id of current logged user.
-     */
-    fun getCurrentUserID(): String {
-        // An Instance of currentUser using FirebaseAuth
-        val currentUser = FirebaseAuth.getInstance().currentUser
 
-        // A variable to assign the currentUserId if it is not null or else it will be blank.
+    fun getCurrentUserID(): String {
+        // This function returns the ID of the logged-in user, or an empty string if nobody is logged in.
+
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        // // asks Firebase Authentication who is signed in. It returns the user's account, or null if no one is signed in.
+
         var currentUserID = ""
+        // // A variable to assign the currentUserId if it is not null or else it will be blank.
+
         if (currentUser != null) {
             currentUserID = currentUser.uid
         }
@@ -368,6 +365,8 @@ class FirestoreClass {
     }
 
     fun getAllMembersList(activity: MembersActivity) {
+        // Not in use.
+
         mFireStore.collection(Constants.USERS)
             .get()
             .addOnSuccessListener { result ->

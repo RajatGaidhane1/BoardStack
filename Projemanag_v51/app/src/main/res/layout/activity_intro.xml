@@ -27,7 +27,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Collaborate and Plan Together Across Multiple Devices on Projemanag's Minimalist Interface"
+        android:text="Collaborate and Plan Together Across Multiple Devices on BoardStack's Minimalist Interface"
         android:textSize="14sp"
         android:textColor="@android:color/black"
         android:gravity="center"

@@ -42,8 +42,10 @@ class CardDetailsActivity : BaseActivity() {
         }
 
         binding.etNameCardDetails.setText(mBoardDetails.taskList[mTaskListPosition].cards[mCardPosition].name)
+        // This line fills the card name box on the Card Details screen with the name of the card that was tapped.
 
         binding.btnUpdateCardDetails.setOnClickListener {
+            // This runs when the user taps the Update button on the Card Details screen. It checks the card name before saving.
             if (binding.etNameCardDetails.text.toString().isNotEmpty()) {
                 updateCard()
             } else {
@@ -73,6 +75,8 @@ class CardDetailsActivity : BaseActivity() {
     }
 
     private fun getIntentData() {
+        // This function collects the data that the previous screen sent, so the Card Details screen knows which board, list, and card to show.
+
         if (intent.hasExtra(Constants.BOARD_DETAIL)) {
             mBoardDetails = intent.getParcelableExtra<Board>(Constants.BOARD_DETAIL)!!
         }
@@ -108,10 +112,6 @@ class CardDetailsActivity : BaseActivity() {
         FirestoreClass().addUpdateTaskList(this@CardDetailsActivity, mBoardDetails)
     }
 
-   // private fun deleteCard() {
-   //     FirestoreClass().deleteCard(this@CardDetailsActivity, mBoardDetails, mTaskListPosition, mCardPosition)
-   // }
-
     private fun colorsList(): ArrayList<String> {
         val colorsList: ArrayList<String> = ArrayList()
         colorsList.add("#1abc9c")
@@ -140,6 +140,7 @@ class CardDetailsActivity : BaseActivity() {
     }
 
     private fun labelColorsListDialog() {
+        // This function opens a popup where the user picks a label color for the card.
         val colorsList = colorsList()
 
         val dialog = object : LabelColorListDialog(
@@ -159,8 +160,6 @@ class CardDetailsActivity : BaseActivity() {
     private fun setColor() {
         binding.tvSelectLabelColor.setBackgroundColor(Color.parseColor(mSelectedColor))
     }
-
-
 
     private fun showDatePicker() {
         val c = Calendar.getInstance()
@@ -188,16 +187,22 @@ class CardDetailsActivity : BaseActivity() {
     }
 
     private fun alertDialogForDeleteCard(cardName: String) {
+        // This function shows a confirmation popup asking the user to confirm before deleting a card.
+
         val builder = AlertDialog.Builder(this@CardDetailsActivity)
         builder.setTitle("Alert")
         builder.setMessage("Are you sure you want to delete $cardName.")
         builder.setIcon(android.R.drawable.ic_dialog_alert)
+
+        // Android's alert popups have two standard button slots: a positive one for confirming and a negative one for declining. Setting them tells the popup what each button means.
+
         builder.setPositiveButton("Yes") { dialogInterface, which ->
             dialogInterface.dismiss()
             //deleteCard()
         }
         builder.setNegativeButton("No") { dialogInterface, which ->
             dialogInterface.dismiss()
+            // dismissCard
         }
         val alertDialog: AlertDialog = builder.create()
         alertDialog.setCancelable(false)

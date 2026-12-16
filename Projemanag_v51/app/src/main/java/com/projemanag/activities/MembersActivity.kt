@@ -28,6 +28,7 @@ class MembersActivity : BaseActivity() {
     private lateinit var mAssignedMembers: ArrayList<User>
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // This is the setup code for the Members screen. It runs when the screen opens and loads the board's team members.
         super.onCreate(savedInstanceState)
 
         binding = ActivityMembersBinding.inflate(layoutInflater)
@@ -43,11 +44,13 @@ class MembersActivity : BaseActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        // This code adds the menu items (like an "Add" icon) to the top bar of the Members screen.
         menuInflater.inflate(R.menu.menu_add_member, menu)
         return super.onCreateOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        // This code runs when the user taps an item in the top bar menu.
         when (item.itemId) {
             R.id.action_add_member -> {
                 showAddMemberDialog()
@@ -57,6 +60,7 @@ class MembersActivity : BaseActivity() {
     }
 
     private fun showAddMemberDialog() {
+        // Shows Add Members popup (dialog)
         val builder = AlertDialog.Builder(this)
         builder.setTitle("Add Member")
 
@@ -93,9 +97,13 @@ class MembersActivity : BaseActivity() {
     }
 
     private fun setupActionBar() {
+        // This function sets up the top bar of the Members screen, including the back arrow.
         setSupportActionBar(binding.toolbarMembersActivity)
         val actionBar = supportActionBar
         if (actionBar != null) {
+            // The if block asks: "Is there a top bar I can work with?"
+            //If yes: turn on the back arrow and set its picture.
+            //If no: skip it, so the app doesn't crash. (Even if not there the phone's own back button or gesture always works, no matter what this code does.)
             actionBar.setDisplayHomeAsUpEnabled(true)
             actionBar.setHomeAsUpIndicator(R.drawable.ic_white_color_back_24dp)
         }
@@ -103,20 +111,25 @@ class MembersActivity : BaseActivity() {
     }
 
     fun setupMembersList(list: ArrayList<User>) {
-        mAssignedMembers = list
+        // This function shows the list of team members on the Members screen and handles what happens when a member is tapped.
+        mAssignedMembers = list // saves the members so the screen can use them later.
 
         hideProgressDialog()
 
         binding.rvMembersList.layoutManager = LinearLayoutManager(this@MembersActivity)
+        // Tells the list to show its items one below another, like a normal vertical list.
         binding.rvMembersList.setHasFixedSize(true)
 
         val adapter = MemberListItemsAdapter(this@MembersActivity, mAssignedMembers)
         binding.rvMembersList.adapter = adapter
 
         adapter.setOnClickListener(object : MemberListItemsAdapter.OnClickListener {
+            // tells the adapter what to do when a row is tapped.
             override fun onClick(position: Int, user: User, action: String) {
                 if (action == Constants.SELECT) {
+                    // the member is being chosen for the board:
                     if (!mBoardDetails.assignedTo.contains(user.id)) {
+                        // checks that the member isn't already on the list, so they aren't added twice.
                         mBoardDetails.assignedTo.add(user.id)
                     }
                 } else {
@@ -128,7 +141,7 @@ class MembersActivity : BaseActivity() {
                         }
                     }
                 }
-                adapter.notifyDataSetChanged()
+                adapter.notifyDataSetChanged() // It tells the list to redraw every row, so the checkmarks match the current selections.
             }
         })
 
@@ -136,6 +149,7 @@ class MembersActivity : BaseActivity() {
 
 
     fun memberAddedSuccess() {
+        // When member is added successfully
         hideProgressDialog()
         Handler(Looper.getMainLooper()).postDelayed({
             setResult(Activity.RESULT_OK)
@@ -149,14 +163,23 @@ class MembersActivity : BaseActivity() {
     fun memberFound(user: User) {
         Log.e("MembersActivity", "Member found: ${user.name} (${user.id})")
         if (!mBoardDetails.assignedTo.contains(user.id)) {
+            // checks whether the member is already on the board.
             mBoardDetails.assignedTo.add(user.id)
+            // adds their ID to the board's list in the app.
+
             Log.e("MembersActivity", "Assigned to list: ${mBoardDetails.assignedTo}")
             FirestoreClass().assignMemberToBoard(this@MembersActivity, mBoardDetails, user)
+            //saves the change to the database, so the board's member list stays updated.
 
             Handler(Looper.getMainLooper()).postDelayed({
+                //waits half a second, then runs the code inside the braces. The delay gives the database time to save before reloading. Without it, the reload might show the old list.
+
                 Log.e("MembersActivity", "Calling refresh...")
+
                 FirestoreClass().getAssignedMembersListDetails(this@MembersActivity, mBoardDetails.assignedTo)
             }, 500)
+            // reloads the members list, so the new person appears.
+
         } else {
             hideProgressDialog()
             Toast.makeText(this, "Member already added", Toast.LENGTH_SHORT).show()

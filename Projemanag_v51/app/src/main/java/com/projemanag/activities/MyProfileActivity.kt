@@ -37,6 +37,8 @@ class MyProfileActivity : BaseActivity() {
         showProgressDialog(resources.getString(R.string.please_wait))
         FirestoreClass().loadUserData(this@MyProfileActivity)
 
+
+        // This code runs when the user taps the profile picture. It opens the photo picker, but only if the app has permission to read the phone's storage.
         binding.ivProfileUserImage.setOnClickListener {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
                 == PackageManager.PERMISSION_GRANTED
@@ -51,6 +53,7 @@ class MyProfileActivity : BaseActivity() {
             }
         }
 
+        // This code runs when the user taps the Update button on the profile screen. It decides what to save based on whether the user picked a new photo.
         binding.btnUpdate.setOnClickListener {
             if (mSelectedImageFileUri != null) {
                 uploadUserImage()
@@ -61,6 +64,7 @@ class MyProfileActivity : BaseActivity() {
         }
     }
 
+    // This function runs after the user responds to the permission popup from before. Android calls it automatically and passes in the answer.
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -80,6 +84,7 @@ class MyProfileActivity : BaseActivity() {
         }
     }
 
+    // This function runs when the photo picker closes. It receives the user's choice and shows the picked photo on the profile screen.
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == Activity.RESULT_OK
@@ -111,11 +116,10 @@ class MyProfileActivity : BaseActivity() {
         binding.toolbarMyProfileActivity.setNavigationOnClickListener { onBackPressed() }
     }
 
+    // This function fills the profile screen with a user's saved details. It runs after the app has loaded the user's information from the database.
     fun setUserDataInUI(user: User) {
         mUserDetails = user
-
         hideProgressDialog()
-
         Glide
             .with(this@MyProfileActivity)
             .load(mUserDetails.image)
@@ -127,6 +131,7 @@ class MyProfileActivity : BaseActivity() {
         binding.etEmail.setText(mUserDetails.email)
     }
 
+    // This function uploads the user's new profile picture to Firebase Storage. Storage is where the actual image files are kept, while Firestore holds the text data.
     private fun uploadUserImage() {
         showProgressDialog(resources.getString(R.string.please_wait))
 
@@ -135,6 +140,7 @@ class MyProfileActivity : BaseActivity() {
                     + Constants.getFileExtension(this@MyProfileActivity, mSelectedImageFileUri)
         )
 
+        // This code uploads the chosen photo, then gets a web link to it and saves that link.
         sRef.putFile(mSelectedImageFileUri!!)
             .addOnSuccessListener { taskSnapshot ->
                 Log.e("Firebase Image URL", taskSnapshot.metadata!!.reference!!.downloadUrl.toString())
@@ -151,10 +157,14 @@ class MyProfileActivity : BaseActivity() {
             }
     }
 
+    // This function collects the profile changes into a map and sends them to the database. These changes are made when the user is using a new profile photo, etc.
     private fun updateUserProfileData() {
         val userHashMap = HashMap<String, Any>()
+        // A HashMap fits this job best because Firestore's update function expects a map of field names to values.
+        // Here, Field names : Name, Email, Image and their values : Rajat, @gmail.com, https. respectively.
 
         if (mProfileImageURL.isNotEmpty()) {
+            // This if block adds the image to the update only when there's a new one to save.
             userHashMap[Constants.IMAGE] = mProfileImageURL
         }
 
